@@ -7,7 +7,11 @@ plugins {
 
 android {
     namespace = "com.commanderpepper.advancecounter.ui"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         minSdk = 24
@@ -25,11 +29,6 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
-    }
-    lint {
-        // These checks come with the old Compose libraries and crash in the current lint. Remove this
-        // block when Compose is upgraded.
-        disable += listOf("MutableCollectionMutableState")
     }
     buildFeatures {
         compose = true
@@ -63,6 +62,7 @@ dependencies {
 
     // UI
     implementation(libs.androidx.lifecycle.runtime.ktx)
+    implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.tooling.preview)
     implementation(libs.androidx.compose.material3)
@@ -77,6 +77,7 @@ dependencies {
     // The ViewModels are tested with the real repository on a fake DAO
     testImplementation(project(":database"))
 
+    androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.test.ext.junit)
     androidTestImplementation(libs.androidx.test.espresso.core)
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
