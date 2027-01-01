@@ -1,12 +1,6 @@
 package com.commanderpepper.advancecounter.ui
 
-import androidx.core.text.isDigitsOnly
+/** Whether toLong() works on this text. A leading plus sign isn't accepted. */
+fun String.isNumber(): Boolean = startsWith('+').not() && toLongOrNull() != null
 
-fun String.isNumber(): Boolean {
-    return if(this.first() == '-'){
-        this.drop(1).toLongOrNull() != null
-    }
-    else{
-        this.isDigitsOnly()
-    }
-}
+fun String.isPositiveNumber(): Boolean = isNumber() && toLong() > 0
