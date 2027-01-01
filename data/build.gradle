@@ -54,8 +54,6 @@ dependencies {
 
     // Mockito
     testImplementation "org.mockito:mockito-core:$mockito_version"
-    testImplementation "org.mockito.kotlin:mockito-kotlin:$mockito_version"
-    testImplementation "io.mockk:mockk:1.12.4"
 
     // Turbine for Flow testing
     testImplementation "app.cash.turbine:turbine:$turbine_version"

@@ -10,19 +10,19 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CounterDAO {
-    @Query("SELECT * FROM counter")
+    @Query("SELECT * FROM counter ORDER BY id")
     fun getCounters(): Flow<List<Counter>>
 
-    @Query("SELECT * FROM counter WHERE parentId IS NULL")
+    @Query("SELECT * FROM counter WHERE parentId IS NULL ORDER BY id")
     fun getParentCounters(): Flow<List<Counter>>
 
-    @Query("SELECT * FROM counter WHERE parentId = :parentCounterId")
+    @Query("SELECT * FROM counter WHERE parentId = :parentCounterId ORDER BY id")
     fun getChildCounters(parentCounterId: Long): Flow<List<Counter>>
 
     @Query("SELECT * FROM counter WHERE id = :counterId")
     fun getCounterFlow(counterId: Long): Flow<Counter>
 
-    @Query("SELECT * FROM counter WHERE parentId = :parentCounterId")
+    @Query("SELECT * FROM counter WHERE parentId = :parentCounterId ORDER BY id")
     suspend fun getChildCounterList(parentCounterId: Long): List<Counter>?
 
     @Insert
