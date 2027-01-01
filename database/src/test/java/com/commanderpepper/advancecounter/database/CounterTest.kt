@@ -13,6 +13,7 @@ import androidx.room.Room
 import app.cash.turbine.test
 import com.commanderpepper.advancecounter.model.database.Counter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert
 import org.junit.Test
@@ -134,5 +135,23 @@ class CounterTest {
             Assert.assertTrue(awaitItem().isNotEmpty())
             cancelAndIgnoreRemainingEvents()
         }
+    }
+
+    @Test
+    fun listsAreOrderedByIdWhateverTheInsertOrder() = runTest {
+        counterDAO.insertCounter(Counter(id = 9, name = "Child", parentId = 2))
+        counterDAO.insertCounter(Counter(id = 7, name = "Parent"))
+        counterDAO.insertCounter(Counter(id = 2, name = "Parent"))
+        counterDAO.insertCounter(Counter(id = 4, name = "Child", parentId = 2))
+
+        Assert.assertEquals(listOf(2L, 4L, 7L, 9L), counterDAO.getCounters().first().map { it.id })
+        Assert.assertEquals(listOf(2L, 7L), counterDAO.getParentCounters().first().map { it.id })
+        Assert.assertEquals(listOf(4L, 9L), counterDAO.getChildCounters(2L).first().map { it.id })
+        Assert.assertEquals(listOf(4L, 9L), counterDAO.getChildCounterList(2L)?.map { it.id })
+    }
+
+    @Test
+    fun childListOfACounterWithoutChildrenIsEmptyNotNull() = runTest {
+        Assert.assertEquals(emptyList<Counter>(), counterDAO.getChildCounterList(1L))
     }
 }

@@ -10,7 +10,7 @@ private const val DATABASE_VERSION = 1
 @Database(
     entities = [Counter::class],
     version = DATABASE_VERSION,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class CounterDatabase: RoomDatabase() {
     abstract fun counterDao(): CounterDAO

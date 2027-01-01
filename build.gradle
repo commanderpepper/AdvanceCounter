@@ -6,6 +6,7 @@ buildscript {
         turbine_version = '0.9.0'
         mockito_version = '4.0.0'
         room_version = '2.4.3'
+        robolectric_version = '4.9.2'
     }
 
     dependencies {
