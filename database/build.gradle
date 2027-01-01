@@ -15,6 +15,13 @@ android {
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                // Room writes the schema of each database version here
+                arguments += ["room.schemaLocation": "$projectDir/schemas".toString()]
+            }
+        }
     }
 
     buildTypes {
@@ -29,6 +36,12 @@ android {
     }
     kotlinOptions {
         jvmTarget = '1.8'
+    }
+    testOptions {
+        unitTests {
+            // Robolectric needs the merged manifest and resources
+            includeAndroidResources = true
+        }
     }
 }
 
@@ -53,12 +66,10 @@ dependencies {
     testImplementation "androidx.room:room-testing:$room_version"
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutine_version"
 
-    // Android Test libraries
-    androidTestImplementation 'androidx.test.ext:junit:1.1.4'
-    androidTestImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutine_version"
-    androidTestImplementation 'androidx.test:runner:1.5.1'
+    // Room tests on the JVM, with Robolectric
+    testImplementation 'androidx.test.ext:junit:1.1.4'
+    testImplementation "org.robolectric:robolectric:$robolectric_version"
 
     // Turbine for Flow testing
     testImplementation "app.cash.turbine:turbine:$turbine_version"
-    androidTestImplementation "app.cash.turbine:turbine:$turbine_version"
 }

@@ -1,0 +1,51 @@
+name: Build
+
+on:
+  push:
+    branches: [master, modernize]
+  pull_request:
+    branches: [master, modernize]
+
+# A newer push to the same pull request or branch cancels the run still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+
+      # The JDK this project's toolchain needs
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 11
+
+      # Caches Gradle's downloads and build outputs between runs
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Build
+        run: ./gradlew assembleDebug assembleRelease testDebugUnitTest --continue --console=plain
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: reports
+          path: '**/build/reports/'
+          retention-days: 7
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          retention-days: 14
+          if-no-files-found: error
