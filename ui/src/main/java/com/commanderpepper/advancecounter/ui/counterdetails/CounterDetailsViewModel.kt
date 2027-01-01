@@ -3,11 +3,13 @@ package com.commanderpepper.advancecounter.ui.counterdetails
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.navigation.toRoute
 import com.commanderpepper.advancecounter.data.repository.CounterRepository
 import com.commanderpepper.advancecounter.model.ui.AddCounterState
 import com.commanderpepper.advancecounter.model.ui.CounterItemUIState
 import com.commanderpepper.advancecounter.model.ui.CounterListUIState
 import com.commanderpepper.advancecounter.model.ui.editcounter.EditCounterState
+import com.commanderpepper.advancecounter.ui.CounterDetailsRoute
 import com.commanderpepper.advancecounter.usecase.ConvertAddCounterStateToCounterRepoUseCase
 import com.commanderpepper.advancecounter.usecase.ConvertCounterRepoToCounterItemUIStateUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -18,12 +20,12 @@ import javax.inject.Inject
 @HiltViewModel
 class CounterDetailsViewModel @Inject constructor(
     private val counterRepository: CounterRepository,
-    private val savedStateHandle: SavedStateHandle,
+    savedStateHandle: SavedStateHandle,
     private val convertCounterRepoToCounterItemUIState: ConvertCounterRepoToCounterItemUIStateUseCase,
     private val convertAddCounterStateToCounterRepoUseCase: ConvertAddCounterStateToCounterRepoUseCase
 ) : ViewModel() {
 
-    private val parentId = savedStateHandle.get<String>("counterId")!!.toLong()
+    private val parentId = savedStateHandle.toRoute<CounterDetailsRoute>().counterId
 
     val childCounterListUIState: StateFlow<CounterListUIState> = counterRepository
         .getChildCounters(parentId).map { list ->

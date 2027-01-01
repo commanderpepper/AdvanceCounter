@@ -11,6 +11,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.commanderpepper.advancecounter.ui.CounterDetailsRoute
+import com.commanderpepper.advancecounter.ui.ParentCountersRoute
 import com.commanderpepper.advancecounter.ui.counterdetails.CounterDetails
 import com.commanderpepper.advancecounter.ui.parentcounters.ParentCounters
 import com.commanderpepper.advancecounter.ui.theme.AdvanceCounterTheme
@@ -30,32 +32,22 @@ class AdvanceCounterActivity : ComponentActivity() {
                 ) {
                     val navController = rememberNavController()
 
-                    NavHost(navController = navController, startDestination = "counter/parents"){
-                        composable("counter/parents"){
+                    NavHost(navController = navController, startDestination = ParentCountersRoute){
+                        composable<ParentCountersRoute>{
                             ParentCounters(
                                 addCounterImageResource = R.drawable.ic_add,
                                 topAppBarTitle = "Parent Counters",
                                 counterOptionImageResource = R.drawable.ic_more_options
                             ){ id ->
-                                navController.navigate(
-                                    "counters/?counterId={counterId}".replace(
-                                        oldValue = "{counterId}",
-                                        newValue = id.toString()
-                                    )
-                                )
+                                navController.navigate(CounterDetailsRoute(id))
                             }
                         }
-                        composable("counters/?counterId={counterId}"){
+                        composable<CounterDetailsRoute>{
                             CounterDetails(
                                 addCounterImageResource = R.drawable.ic_add,
                                 counterOptionImageResource = R.drawable.ic_more_options
                             ) { id ->
-                                navController.navigate(
-                                    "counters/?counterId={counterId}".replace(
-                                        oldValue = "{counterId}",
-                                        newValue = id.toString()
-                                    )
-                                )
+                                navController.navigate(CounterDetailsRoute(id))
                             }
                         }
                     }
