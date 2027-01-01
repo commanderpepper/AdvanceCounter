@@ -72,8 +72,6 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.androidx.compose.ui.test.junit4)
-    // Compose's own, older Espresso doesn't work with Robolectric
-    testImplementation(libs.androidx.test.espresso.core)
     // The ViewModels are tested with the real repository on a fake DAO
     testImplementation(project(":database"))
 
