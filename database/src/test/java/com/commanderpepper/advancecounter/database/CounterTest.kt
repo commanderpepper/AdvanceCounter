@@ -147,7 +147,7 @@ class CounterTest {
         Assert.assertEquals(listOf(2L, 4L, 7L, 9L), counterDAO.getCounters().first().map { it.id })
         Assert.assertEquals(listOf(2L, 7L), counterDAO.getParentCounters().first().map { it.id })
         Assert.assertEquals(listOf(4L, 9L), counterDAO.getChildCounters(2L).first().map { it.id })
-        Assert.assertEquals(listOf(4L, 9L), counterDAO.getChildCounterList(2L)?.map { it.id })
+        Assert.assertEquals(listOf(4L, 9L), counterDAO.getChildCounterList(2L).map { it.id })
     }
 
     @Test

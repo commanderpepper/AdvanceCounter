@@ -107,8 +107,8 @@ class CounterRepositoryImpl @Inject constructor(
                 currentUpperThreshold += current.threshold
                 currentLowerThreshold += current.threshold
 
-                val childCounterIds = counterDAO.getChildCounterList(counterId)?.map { it.id }
-                if(childCounterIds != null && childCounterIds.isNotEmpty()){
+                val childCounterIds = counterDAO.getChildCounterList(counterId).map { it.id }
+                if(childCounterIds.isNotEmpty()){
                     incrementCounters(childCounterIds)
                 }
 
@@ -133,8 +133,8 @@ class CounterRepositoryImpl @Inject constructor(
                 currentUpperThreshold -= current.threshold
                 currentLowerThreshold -= current.threshold
 
-                val childCounterIds = counterDAO.getChildCounterList(counterId)?.map { it.id }
-                if(childCounterIds != null && childCounterIds.isNotEmpty()){
+                val childCounterIds = counterDAO.getChildCounterList(counterId).map { it.id }
+                if(childCounterIds.isNotEmpty()){
                     decrementCounters(childCounterIds)
                 }
             }
@@ -200,7 +200,7 @@ class CounterRepositoryImpl @Inject constructor(
         val counter = counterDAO.getCounter(counterId)
         if (counter != null){
             val childCounters = counterDAO.getChildCounterList(counterId)
-            if(childCounters != null && childCounters.isNotEmpty()){
+            if(childCounters.isNotEmpty()){
                 childCounters.forEach {
                     deleteCounter(it.id)
                 }
