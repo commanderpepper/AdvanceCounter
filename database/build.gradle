@@ -1,8 +1,5 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-
 plugins {
     alias libs.plugins.android.library
-    alias libs.plugins.kotlin.android
     alias libs.plugins.ksp
     alias libs.plugins.hilt
 }
@@ -13,7 +10,6 @@ android {
 
     defaultConfig {
         minSdk 21
-        targetSdk 33
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles "consumer-rules.pro"
@@ -30,16 +26,11 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
     testOptions {
+        targetSdk 33
         unitTests {
             // Robolectric needs the merged manifest and resources
             includeAndroidResources = true
         }
-    }
-}
-
-kotlin {
-    compilerOptions {
-        jvmTarget = JvmTarget.JVM_1_8
     }
 }
 
