@@ -2,6 +2,7 @@ package com.commanderpepper.advancecounter.data
 
 import android.content.Context
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
@@ -13,8 +14,10 @@ import com.commanderpepper.advancecounter.model.repo.CounterRepo
 import com.commanderpepper.advancecounter.usecase.ConvertCounterRepoToCounterUseCase
 import com.commanderpepper.advancecounter.usecase.ConvertCounterToCounterRepoUseCase
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert
@@ -38,7 +41,8 @@ class CounterRepositoryWithRoomTest {
             CounterDatabase::class.java
         ).build()
         counterDAO = database.counterDao()
-        counterRepository = CounterRepositoryImpl(counterDAO, ConvertCounterToCounterRepoUseCase(), ConvertCounterRepoToCounterUseCase())
+        counterRepository = CounterRepositoryImpl(counterDAO, ConvertCounterToCounterRepoUseCase(), ConvertCounterRepoToCounterUseCase(),
+            { block -> database.withTransaction { block() } }, CoroutineScope(Dispatchers.Default))
     }
 
     @After
@@ -47,8 +51,7 @@ class CounterRepositoryWithRoomTest {
         database.close()
     }
 
-    // Incrementing and decrementing launch their work in the given scope and return at once.
-    // coroutineScope returns only when that work has finished.
+    // Starts the counts at the same time, as quick taps do, and returns when all of them have finished
     private suspend fun waitForCounting(block: CoroutineScope.() -> Unit) = coroutineScope { block() }
 
     @Test
@@ -252,7 +255,7 @@ class CounterRepositoryWithRoomTest {
             )
         )
         waitForCounting {
-            repeat(10) { counterRepository.incrementCounter(this, 1L) }
+            repeat(10) { launch { counterRepository.incrementCounter(1L) } }
         }
 
         Assert.assertEquals(10L, counterRepository.getCounter(1L).value)
@@ -273,7 +276,7 @@ class CounterRepositoryWithRoomTest {
                 relationship = 1
             )
         )
-        waitForCounting { counterRepository.incrementCounter(this, 1L) }
+        waitForCounting { launch { counterRepository.incrementCounter(1L) } }
         Assert.assertEquals(6L, counterRepository.getCounter(1L).upperThreshold)
         Assert.assertEquals(2L, counterRepository.getCounter(1L).lowerThreshold)
     }
@@ -293,7 +296,7 @@ class CounterRepositoryWithRoomTest {
                 relationship = 1
             )
         )
-        waitForCounting { counterRepository.decrementCounter(this, 1L) }
+        waitForCounting { launch { counterRepository.decrementCounter(1L) } }
         Assert.assertEquals(-6L, counterRepository.getCounter(1L).lowerThreshold)
         Assert.assertEquals(-2L, counterRepository.getCounter(1L).upperThreshold)
     }
@@ -313,7 +316,7 @@ class CounterRepositoryWithRoomTest {
                 relationship = 1
             )
         )
-        waitForCounting { counterRepository.incrementCounter(this, 1L) }
+        waitForCounting { launch { counterRepository.incrementCounter(1L) } }
         Assert.assertEquals(2L, counterRepository.getCounter(1L).upperThreshold)
         Assert.assertEquals(-2L, counterRepository.getCounter(1L).lowerThreshold)
     }
@@ -333,7 +336,7 @@ class CounterRepositoryWithRoomTest {
                 relationship = 1
             )
         )
-        waitForCounting { counterRepository.decrementCounter(this, 1L) }
+        waitForCounting { launch { counterRepository.decrementCounter(1L) } }
         Assert.assertEquals(2L, counterRepository.getCounter(1L).upperThreshold)
         Assert.assertEquals(-2L, counterRepository.getCounter(1L).lowerThreshold)
     }
@@ -354,7 +357,7 @@ class CounterRepositoryWithRoomTest {
             )
         )
         waitForCounting {
-            repeat(5) { counterRepository.incrementCounter(this, 1L) }
+            repeat(5) { launch { counterRepository.incrementCounter(1L) } }
         }
         Assert.assertEquals(10L, counterRepository.getCounter(1L).upperThreshold)
         Assert.assertEquals(0L, counterRepository.getCounter(1L).lowerThreshold)
@@ -376,7 +379,7 @@ class CounterRepositoryWithRoomTest {
             )
         )
         waitForCounting {
-            repeat(5) { counterRepository.decrementCounter(this, 1L) }
+            repeat(5) { launch { counterRepository.decrementCounter(1L) } }
         }
         Assert.assertEquals(0L, counterRepository.getCounter(1L).upperThreshold)
         Assert.assertEquals(-10L, counterRepository.getCounter(1L).lowerThreshold)
@@ -419,7 +422,7 @@ class CounterRepositoryWithRoomTest {
             )
         )
 
-        waitForCounting { counterRepository.incrementCounter(this, 2) }
+        waitForCounting { launch { counterRepository.incrementCounter(2) } }
 
         val childCounter = counterRepository.getCounter(2L)
         val parentCounter = counterRepository.getCounter(1L)
@@ -471,7 +474,7 @@ class CounterRepositoryWithRoomTest {
             )
         )
 
-        waitForCounting { counterRepository.incrementCounter(this, 3L) }
+        waitForCounting { launch { counterRepository.incrementCounter(3L) } }
 
         val parentCounter = counterRepository.getCounter(1L)
         val childCounterMiddle = counterRepository.getCounter(2L)
@@ -498,12 +501,12 @@ class CounterRepositoryWithRoomTest {
         insert("Child A", step = 1, threshold = 10, parentId = 1)
         insert("Child B", step = 3, threshold = 10, parentId = 1)
 
-        waitForCounting { counterRepository.incrementCounter(this, 1L) }
+        waitForCounting { launch { counterRepository.incrementCounter(1L) } }
 
         // 5 crosses 2 and 4, so each child moves twice
         Assert.assertEquals(listOf(5L, 2L, 6L), listOf(value(1), value(2), value(3)))
 
-        waitForCounting { counterRepository.decrementCounter(this, 1L) }
+        waitForCounting { launch { counterRepository.decrementCounter(1L) } }
 
         // From 5 back to 0 reaches the lower thresholds 2 and 0
         Assert.assertEquals(listOf(0L, 0L, 0L), listOf(value(1), value(2), value(3)))
@@ -515,7 +518,7 @@ class CounterRepositoryWithRoomTest {
         insert("Child", step = 1, threshold = 1, parentId = 1)
         insert("Grandchild", step = 1, threshold = 1, parentId = 2)
 
-        waitForCounting { repeat(3) { counterRepository.incrementCounter(this, 1L) } }
+        waitForCounting { repeat(3) { launch { counterRepository.incrementCounter(1L) } } }
 
         Assert.assertEquals(listOf(3L, 3L, 3L), listOf(value(1), value(2), value(3)))
     }
@@ -525,7 +528,7 @@ class CounterRepositoryWithRoomTest {
         insert("Parent", step = 1, threshold = 3)
         insert("Child", step = 1, threshold = 1, parentId = 1)
 
-        waitForCounting { repeat(2) { counterRepository.incrementCounter(this, 1L) } }
+        waitForCounting { repeat(2) { launch { counterRepository.incrementCounter(1L) } } }
 
         Assert.assertEquals(listOf(2L, 0L), listOf(value(1), value(2)))
     }
@@ -536,7 +539,7 @@ class CounterRepositoryWithRoomTest {
         insert("Child", step = 5, threshold = 5, parentId = 1, relationship = 2)
         insert("Sibling", step = 5, threshold = 5, parentId = 1, relationship = 2)
 
-        waitForCounting { counterRepository.decrementCounter(this, 2L) }
+        waitForCounting { launch { counterRepository.decrementCounter(2L) } }
 
         Assert.assertEquals(listOf(-10L, -5L, 0L), listOf(value(1), value(2), value(3)))
     }

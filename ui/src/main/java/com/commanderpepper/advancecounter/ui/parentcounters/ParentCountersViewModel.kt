@@ -41,11 +41,15 @@ class ParentCountersViewModel @Inject constructor(
         )
 
     fun plusButtonOnClick(parentCounterId: Long) {
-        counterRepository.incrementCounter(viewModelScope, parentCounterId)
+        viewModelScope.launch {
+            counterRepository.incrementCounter(parentCounterId)
+        }
     }
 
     fun minusButtonOnClick(parentCounterId: Long) {
-        counterRepository.decrementCounter(viewModelScope, parentCounterId)
+        viewModelScope.launch {
+            counterRepository.decrementCounter(parentCounterId)
+        }
     }
 
     fun addNewParentCounter(addCounterState: AddCounterState) {

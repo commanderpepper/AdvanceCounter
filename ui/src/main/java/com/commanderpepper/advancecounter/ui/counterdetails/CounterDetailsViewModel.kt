@@ -48,11 +48,15 @@ class CounterDetailsViewModel @Inject constructor(
         )
 
     fun plusButtonOnClick(counterId: Long) {
-        counterRepository.incrementCounter(viewModelScope, counterId)
+        viewModelScope.launch {
+            counterRepository.incrementCounter(counterId)
+        }
     }
 
     fun minusButtonOnClick(counterId: Long) {
-        counterRepository.decrementCounter(viewModelScope, counterId)
+        viewModelScope.launch {
+            counterRepository.decrementCounter(counterId)
+        }
     }
 
     fun addCounter(addCounterState: AddCounterState) {

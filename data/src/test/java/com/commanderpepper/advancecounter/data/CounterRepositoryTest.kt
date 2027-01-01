@@ -6,6 +6,8 @@ import com.commanderpepper.advancecounter.data.repository.CounterRepositoryImpl
 import com.commanderpepper.advancecounter.model.database.Counter
 import com.commanderpepper.advancecounter.usecase.ConvertCounterRepoToCounterUseCase
 import com.commanderpepper.advancecounter.usecase.ConvertCounterToCounterRepoUseCase
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -32,7 +34,7 @@ class CounterRepositoryTest {
     @Before
     fun setUpMocks() {
         counterDao = mock(CounterDAO::class.java)
-        counterRepository = CounterRepositoryImpl(counterDao, ConvertCounterToCounterRepoUseCase(), ConvertCounterRepoToCounterUseCase())
+        counterRepository = CounterRepositoryImpl(counterDao, ConvertCounterToCounterRepoUseCase(), ConvertCounterRepoToCounterUseCase(), { it() }, CoroutineScope(Dispatchers.Default))
     }
 
     @Test

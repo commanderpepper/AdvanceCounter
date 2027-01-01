@@ -4,10 +4,13 @@ import com.commanderpepper.advancecounter.data.repository.CounterRepositoryImpl
 import com.commanderpepper.advancecounter.model.ui.CounterListUIState
 import com.commanderpepper.advancecounter.usecase.ConvertCounterRepoToCounterUseCase
 import com.commanderpepper.advancecounter.usecase.ConvertCounterToCounterRepoUseCase
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -23,8 +26,13 @@ class MainDispatcherRule : TestWatcher() {
     override fun finished(description: Description) = Dispatchers.resetMain()
 }
 
-fun repositoryOn(counterDAO: FakeCounterDAO) =
-    CounterRepositoryImpl(counterDAO, ConvertCounterToCounterRepoUseCase(), ConvertCounterRepoToCounterUseCase())
+fun repositoryOn(counterDAO: FakeCounterDAO): CounterRepositoryImpl {
+    val oneAtATime = Mutex()
+    return CounterRepositoryImpl(
+        counterDAO, ConvertCounterToCounterRepoUseCase(), ConvertCounterRepoToCounterUseCase(),
+        { block -> oneAtATime.withLock { block() } }, CoroutineScope(Dispatchers.Default)
+    )
+}
 
 /** Counting runs on a background thread, so this waits in real time for the expected state. */
 suspend fun <T> Flow<T>.awaitState(expected: T) {
