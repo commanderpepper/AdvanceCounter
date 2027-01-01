@@ -23,7 +23,7 @@ interface CounterDAO {
     fun getCounterFlow(counterId: Long): Flow<Counter>
 
     @Query("SELECT * FROM counter WHERE parentId = :parentCounterId ORDER BY id")
-    suspend fun getChildCounterList(parentCounterId: Long): List<Counter>?
+    suspend fun getChildCounterList(parentCounterId: Long): List<Counter>
 
     @Insert
     suspend fun insertCounter(counter: Counter)

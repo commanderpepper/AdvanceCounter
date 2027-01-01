@@ -26,6 +26,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+    lint {
+        // These checks come with the old Compose libraries and crash in the current lint. Remove this
+        // block when Compose is upgraded.
+        disable += listOf("MutableCollectionMutableState")
+    }
     buildFeatures {
         compose = true
     }
