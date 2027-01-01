@@ -30,7 +30,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
     testOptions {
-        targetSdk = 33
+        targetSdk = 36
         unitTests {
             // Robolectric needs the merged manifest and resources
             isIncludeAndroidResources = true
