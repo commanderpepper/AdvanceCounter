@@ -14,10 +14,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.core.text.isDigitsOnly
 import com.commanderpepper.advancecounter.model.ui.editcounter.EditCounterState
 import com.commanderpepper.advancecounter.model.ui.editcounter.ExistingCounterState
 import com.commanderpepper.advancecounter.ui.isNumber
+import com.commanderpepper.advancecounter.ui.isPositiveNumber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -58,10 +58,10 @@ fun EditCounterDialog(
                         counterValue.value.isNumber().not() -> {
                             Toast.makeText(context, "Value must be a number", Toast.LENGTH_SHORT).show()
                         }
-                        counterStep.value.isDigitsOnly().not() || counterStep.value.isBlank() || counterStep.value.toLong() <= 0 -> {
+                        counterStep.value.isPositiveNumber().not() -> {
                             Toast.makeText(context, "Step cannot be less than zero", Toast.LENGTH_SHORT).show()
                         }
-                        counterThreshold.value.isDigitsOnly().not() || counterThreshold.value.isBlank() || counterThreshold.value.toLong() <= 0 -> {
+                        counterThreshold.value.isPositiveNumber().not() -> {
                             Toast.makeText(context, "Threshold cannot be less than zero", Toast.LENGTH_SHORT).show()
                         }
                         else -> {

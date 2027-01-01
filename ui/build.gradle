@@ -69,6 +69,9 @@ dependencies {
     testImplementation 'androidx.test.ext:junit:1.1.4'
     testImplementation "org.robolectric:robolectric:$robolectric_version"
     testImplementation "org.jetbrains.kotlinx:kotlinx-coroutines-test:$coroutine_version"
+    testImplementation "androidx.compose.ui:ui-test-junit4:$compose_version"
+    // Compose's own, older Espresso doesn't work with Robolectric
+    testImplementation 'androidx.test.espresso:espresso-core:3.5.0'
     // The ViewModels are tested with the real repository on a fake DAO
     testImplementation project(path: ':database')
 
