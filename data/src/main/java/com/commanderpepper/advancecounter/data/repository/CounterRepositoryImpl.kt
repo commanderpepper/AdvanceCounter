@@ -1,25 +1,31 @@
 package com.commanderpepper.advancecounter.data.repository
 
+import com.commanderpepper.advancecounter.data.module.ApplicationScope
 import com.commanderpepper.advancecounter.database.room.CounterDAO
+import com.commanderpepper.advancecounter.database.room.DatabaseTransaction
 import com.commanderpepper.advancecounter.model.repo.CounterRepo
 import com.commanderpepper.advancecounter.usecase.ConvertCounterRepoToCounterUseCase
 import com.commanderpepper.advancecounter.usecase.ConvertCounterToCounterRepoUseCase
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import javax.inject.Inject
 
 class CounterRepositoryImpl @Inject constructor(
     private val counterDAO: CounterDAO,
     private val convertCounterToCounterRepoUseCase: ConvertCounterToCounterRepoUseCase,
-    private val convertCounterRepoToCounterUseCase: ConvertCounterRepoToCounterUseCase
+    private val convertCounterRepoToCounterUseCase: ConvertCounterRepoToCounterUseCase,
+    private val transaction: DatabaseTransaction,
+    @param:ApplicationScope private val applicationScope: CoroutineScope
     ): CounterRepository {
 
-    private val mutex = Mutex()
+    /**
+     * For changes that take several database calls. They're saved together, one change at a time,
+     * and carry on if the caller is cancelled, as happens when the user leaves the screen.
+     */
+    private suspend fun change(block: suspend () -> Unit) =
+        applicationScope.async { transaction(block) }.await()
 
     override fun getParentCounters(): Flow<List<CounterRepo>> {
         return counterDAO.getParentCounters().map {
@@ -56,44 +62,45 @@ class CounterRepositoryImpl @Inject constructor(
         counterDAO.updateCounter(convertCounterRepoToCounterUseCase(counterRepo))
     }
 
-    override suspend fun editCounter(counterId: Long, newCounterName: String, newCounterStep: Long, newCounterValue: Long, newCounterThreshold: Long) {
-        val counterRepo = getCounter(counterId).copy(
-            name = newCounterName,
-            step = newCounterStep,
-            value = newCounterValue,
-            threshold = newCounterThreshold,
-            lowerThreshold = newCounterValue - newCounterThreshold,
-            upperThreshold = newCounterValue + newCounterThreshold)
-        updateCounter(counterRepo)
+    override suspend fun editCounter(counterId: Long, newCounterName: String, newCounterStep: Long, newCounterValue: Long, newCounterThreshold: Long) = change {
+        if (counterExists(counterId)) {
+            val counterRepo = getCounter(counterId).copy(
+                name = newCounterName,
+                step = newCounterStep,
+                value = newCounterValue,
+                threshold = newCounterThreshold,
+                lowerThreshold = newCounterValue - newCounterThreshold,
+                upperThreshold = newCounterValue + newCounterThreshold)
+            updateCounter(counterRepo)
+        }
     }
 
-    override fun incrementCounter(coroutineScope: CoroutineScope, counterId: Long) {
-        coroutineScope.launch(Dispatchers.Default) {
-            mutex.withLock {
-                val counter = getCounter(counterId)
-                if(counter.relationship == 1L){
-                    incrementCounterParentToChild(counterId)
-                }
-                else {
-                    incrementCounterChildToParent(counterId)
-                }
+    override suspend fun incrementCounter(counterId: Long) = change {
+        if (counterExists(counterId)) {
+            val counter = getCounter(counterId)
+            if(counter.relationship == 1L){
+                incrementCounterParentToChild(counterId)
+            }
+            else {
+                incrementCounterChildToParent(counterId)
             }
         }
     }
 
-    override fun decrementCounter(coroutineScope: CoroutineScope, counterId: Long) {
-        coroutineScope.launch(Dispatchers.Default) {
-            mutex.withLock {
-                val counter = getCounter(counterId)
-                if(counter.relationship == 1L){
-                    decrementCounterParentToChild(counterId)
-                }
-                else {
-                    decrementCounterChildToParent(counterId)
-                }
+    override suspend fun decrementCounter(counterId: Long) = change {
+        if (counterExists(counterId)) {
+            val counter = getCounter(counterId)
+            if(counter.relationship == 1L){
+                decrementCounterParentToChild(counterId)
+            }
+            else {
+                decrementCounterChildToParent(counterId)
             }
         }
     }
+
+    // It can have been deleted while this change waited for its turn
+    private suspend fun counterExists(counterId: Long) = counterDAO.getCounter(counterId) != null
 
     private suspend fun incrementCounterParentToChild(counterId: Long) {
         val current = getCounter(counterId)
@@ -196,13 +203,15 @@ class CounterRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun deleteCounter(counterId: Long) {
+    override suspend fun deleteCounter(counterId: Long) = change { deleteWithChildren(counterId) }
+
+    private suspend fun deleteWithChildren(counterId: Long) {
         val counter = counterDAO.getCounter(counterId)
         if (counter != null){
             val childCounters = counterDAO.getChildCounterList(counterId)
             if(childCounters.isNotEmpty()){
                 childCounters.forEach {
-                    deleteCounter(it.id)
+                    deleteWithChildren(it.id)
                 }
             }
             counterDAO.deleteCounter(counter)
