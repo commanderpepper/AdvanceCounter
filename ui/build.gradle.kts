@@ -7,10 +7,10 @@ plugins {
 
 android {
     namespace = "com.commanderpepper.advancecounter.ui"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
-        minSdk = 21
+        minSdk = 24
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles("consumer-rules.pro")

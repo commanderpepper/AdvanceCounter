@@ -7,11 +7,11 @@ plugins {
 
 android {
     namespace = "com.commanderpepper.advancecounter"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.commanderpepper.advancecounter"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 33
         versionCode = 1
         versionName = "1.0"
