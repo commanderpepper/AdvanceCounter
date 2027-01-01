@@ -8,6 +8,7 @@ import com.commanderpepper.advancecounter.usecase.ConvertCounterRepoToCounterUse
 import com.commanderpepper.advancecounter.usecase.ConvertCounterToCounterRepoUseCase
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert
 import org.junit.Before
@@ -63,7 +64,7 @@ class CounterRepositoryTest {
 
     @Test
     fun `receive empty of counters and check that counter repo works`() = runTest {
-        Mockito.`when`(counterDao.getParentCounters()).thenReturn(null)
+        Mockito.`when`(counterDao.getParentCounters()).thenReturn(flowOf(emptyList()))
 
         counterRepository.getParentCounters().test {
             Assert.assertTrue(awaitItem().isNullOrEmpty())
