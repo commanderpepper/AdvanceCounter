@@ -2,7 +2,10 @@ package com.commanderpepper.advancecounter.ui.parentcounters
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -18,6 +21,7 @@ import com.commanderpepper.advancecounter.model.ui.CounterListUIState
 import com.commanderpepper.advancecounter.model.ui.editcounter.EditCounterState
 import com.commanderpepper.advancecounter.ui.addcounterdialog.AddCounterDialog
 import com.commanderpepper.advancecounter.ui.generic.LoadingIndicator
+import com.commanderpepper.advancecounter.ui.generic.contentInsets
 import com.commanderpepper.advancecounter.ui.items.CounterItem
 import kotlinx.coroutines.flow.StateFlow
 
@@ -90,7 +94,10 @@ fun ParentCounters(
         is CounterListUIState.Success -> {
             val success = parentCounterListUIState.value as? CounterListUIState.Success
             success?.let { state ->
-                LazyColumn(modifier = modifier) {
+                LazyColumn(
+                    modifier = modifier,
+                    contentPadding = contentInsets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom).asPaddingValues()
+                ) {
                     items(items = state.list, itemContent = { item ->
                         CounterItem(
                             counterItemUIState = item,

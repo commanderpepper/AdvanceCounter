@@ -17,7 +17,8 @@
             android:name=".AdvanceCounterActivity"
             android:exported="true"
             android:label="@string/readable_app_name"
-            android:theme="@style/Theme.AdvanceCounter">
+            android:theme="@style/Theme.AdvanceCounter"
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 
