@@ -10,13 +10,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.commanderpepper.advancecounter.model.ui.CounterListUIState
 import com.commanderpepper.advancecounter.model.ui.editcounter.EditCounterState
 import com.commanderpepper.advancecounter.ui.addcounterdialog.AddCounterDialog
@@ -80,7 +80,7 @@ fun ParentCounters(
     onEditClicked: (EditCounterState) -> Unit,
     counterOptionImageResource: Int
 ) {
-    val parentCounterListUIState = parentCounterListUI.collectAsState()
+    val parentCounterListUIState = parentCounterListUI.collectAsStateWithLifecycle()
     when (parentCounterListUIState.value) {
         is CounterListUIState.Error -> {
             Column(
