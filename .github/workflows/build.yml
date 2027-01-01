@@ -30,6 +30,15 @@ jobs:
 
       # Caches Gradle's downloads and build outputs between runs
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          # By default only the default branch saves the cache. Pull requests can read it from the branch they target.
+          cache-read-only: ${{ github.ref != 'refs/heads/master' && github.ref != 'refs/heads/modernize' }}
+
+      # Robolectric downloads its Android image itself while the tests run, so Gradle's cache doesn't have it
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('gradle/libs.versions.toml', '**/robolectric.properties') }}
 
       - name: Build
         run: ./gradlew assembleDebug assembleRelease testDebugUnitTest --continue --console=plain
