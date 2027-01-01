@@ -1,8 +1,8 @@
 [versions]
 agp = "9.4.1"
-kotlin = "2.3.21"
+kotlin = "2.4.21"
 ksp = "2.3.16"
-hilt = "2.59.2"
+hilt = "2.61"
 
 activityCompose = "1.6.1"
 compose = "1.3.2"
