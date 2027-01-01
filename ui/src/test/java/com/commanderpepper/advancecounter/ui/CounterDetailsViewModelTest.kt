@@ -1,6 +1,7 @@
 package com.commanderpepper.advancecounter.ui
 
 import androidx.lifecycle.SavedStateHandle
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.commanderpepper.advancecounter.model.database.Counter
 import com.commanderpepper.advancecounter.model.ui.AddCounterState
 import com.commanderpepper.advancecounter.model.ui.CounterListUIState
@@ -14,7 +15,10 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
+// Reading the route from SavedStateHandle needs Android classes
+@RunWith(AndroidJUnit4::class)
 @OptIn(ExperimentalCoroutinesApi::class)
 class CounterDetailsViewModelTest {
     @get:Rule
@@ -24,7 +28,7 @@ class CounterDetailsViewModelTest {
 
     private fun viewModelFor(counterId: Long) = CounterDetailsViewModel(
         repositoryOn(counterDAO),
-        SavedStateHandle(mapOf("counterId" to counterId.toString())),
+        SavedStateHandle(mapOf("counterId" to counterId)),
         ConvertCounterRepoToCounterItemUIStateUseCase(),
         ConvertAddCounterStateToCounterRepoUseCase()
     )
